@@ -347,7 +347,7 @@ footer button:hover{color:oklch(0.97 0.01 90 / 80%)}
 {
   // Numéro WhatsApp : même closer que sur la LP s'il est connu, sinon tirage 50/50.
   const NUMBERS = { alex: "33668510108", angel: "33784256751" };
-  const PARTS = { alex: 50, angel: 50 };
+  const PARTS = { alex: 100, angel: 0 };
   let c = null;
   try { c = localStorage.getItem("lp_closer"); } catch (e) {}
   if (!NUMBERS[c] || !PARTS[c]) {

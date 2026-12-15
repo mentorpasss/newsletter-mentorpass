@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Suivi séquence mail : lit ?src=mail&m=j2&p=Prénom, garde l'info dans la session,
+// puis efface les paramètres de l'adresse AVANT ScaleFlow, le pixel Meta et Clarity
+// (aucune donnée personnelle ne part chez Meta).
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has("src") || q.has("m") || q.has("p")) {
+      var prenom = (q.get("p") || "").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ' -]/g, "").trim().slice(0, 30);
+      var mail = (q.get("m") || "").replace(/[^a-z0-9]/gi, "").slice(0, 5);
+      sessionStorage.setItem("seq_src", q.get("src") === "mail" ? "mail" : "");
+      sessionStorage.setItem("seq_mail", mail);
+      sessionStorage.setItem("seq_prenom", prenom);
+      ["src", "m", "p"].forEach(function (k) { q.delete(k); });
+      var rest = q.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <title>Accompagnement gratuit - Agence IA</title>
 <meta name="description" content="Reste prêt, on va t'appeler dans les prochaines minutes. En attendant, regarde ces vidéos.">
 <meta property="og:title" content="Formations Gratuites - Lance un business IA">
@@ -355,7 +375,13 @@ footer button:hover{color:oklch(0.97 0.01 90 / 80%)}
     c = Math.random() * tot < PARTS.alex ? "alex" : "angel";
     try { localStorage.setItem("lp_closer", c); } catch (e) {}
   }
-  document.getElementById("wa").href = "https://api.whatsapp.com/send?phone=" + NUMBERS[c] + "&text=" + encodeURIComponent("TOP \u2709\uFE0F");
+  // Message pr\u00E9-rempli : \u00AB TOP \u2709\uFE0F Pr\u00E9nom \u00BB si le visiteur vient d'un mail et que son pr\u00E9nom est connu.
+  let prenom = "", mailNum = "";
+  try { prenom = sessionStorage.getItem("seq_prenom") || ""; mailNum = sessionStorage.getItem("seq_mail") || ""; } catch (e) {}
+  const msg = "TOP \u2709\uFE0F" + (prenom ? " " + prenom : "");
+  document.getElementById("wa").href = "https://api.whatsapp.com/send?phone=" + NUMBERS[c] + "&text=" + encodeURIComponent(msg);
+  // Clarity : note de quel mail vient la visite (j0\u2026j6), sans donn\u00E9e personnelle.
+  if (mailNum && window.clarity) { try { clarity("set", "mail", mailNum); } catch (e) {} }
 }
 </script>
 </body>

@@ -381,8 +381,9 @@ footer button:hover{color:oklch(0.97 0.01 90 / 80%)}
   let c = null;
   try { c = localStorage.getItem(KEY); } catch (e) {}
   // Lead venu d'un mail avec son closer attitré : il passe avant le tirage.
-  try { const sc = sessionStorage.getItem("seq_closer"); if (NUMBERS[sc]) { c = sc; localStorage.setItem(KEY, c); } } catch (e) {}
-  if (!NUMBERS[c] || !PARTS[c]) {
+  let forced = false;
+  try { const sc = sessionStorage.getItem("seq_closer"); if (NUMBERS[sc]) { c = sc; forced = true; localStorage.setItem(KEY, c); } } catch (e) {}
+  if (!forced && (!NUMBERS[c] || !PARTS[c])) {
     const names = Object.keys(PARTS);
     let r = Math.random() * names.reduce((t, n) => t + PARTS[n], 0);
     c = names[names.length - 1];
